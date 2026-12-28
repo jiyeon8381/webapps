@@ -44,22 +44,25 @@ const WORK_APPS = [
 // 3. 북마크 (다른 곳에서 가져온 웹앱)
 // 버튼은 이 순서대로 나오고, 링크가 하나도 없는 분류는 화면에 나오지 않습니다.
 const BOOKMARK_CATEGORIES = [
-  { name: "수업·교육", icon: "📚" },
-  { name: "업무·행정", icon: "🗂️" },
-  { name: "게임·놀이", icon: "🎲" },
-  { name: "AI 도구", icon: "🤖" },
-  { name: "모음 사이트", icon: "🔖" },
-  { name: "기타", icon: "📌" },
+  { name: "수업·교과", icon: "📚" },
+  { name: "게임", icon: "🎲" },
+  { name: "업무 도구", icon: "🗂️" },
+  { name: "AI 스킬", icon: "🤖" },
+  { name: "만들기 도구", icon: "🛠️" },
+  { name: "배우기·가이드", icon: "📖" },
+  { name: "앱 모음", icon: "🔖" },
+  { name: "생활·기타", icon: "📌" },
 ];
 
 // category 위 분류 이름 중 하나 (새 이름을 적으면 버튼이 자동으로 생깁니다)
 // source   만든 사람이나 출처 (생략 가능)
-// added    추가한 날짜 "2026-12-28" (최신순 정렬에 사용)
+// added    추가한 날짜 "2026-12-28" (날짜순 정렬에 사용)
+// image    미리보기 그림 주소 (생략하면 아이콘이 나옵니다)
 const BOOKMARKS = [
   {
     title: "선생님의 바이브코딩 단톡방 보관함",
     url: "https://kimju.kr/vibe/",
-    category: "모음 사이트",
+    category: "앱 모음",
     description: "선생님들이 직접 만들어 단톡방에서 나눈 앱과 게임 모음",
     source: "kimju.kr",
     added: "2026-12-28",

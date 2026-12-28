@@ -168,23 +168,35 @@
     .tools input { flex: 1; }
     .tools input::placeholder { color: #b8bce0; }
 
+    .bookmark-layout {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
     .chips {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .chips button {
-      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
       font: inherit;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: #dfe1f5;
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
+      border: 1px solid transparent;
+      border-radius: 10px;
       cursor: pointer;
     }
+
+    .chips button:hover { background: rgba(255, 255, 255, 0.07); }
+    .chips .count { margin-left: auto; font-size: 0.85rem; }
 
     .chips button[aria-pressed="true"] {
       background: #f2f3fa;
@@ -195,45 +207,80 @@
 
     .bookmark-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+      gap: 16px;
       list-style: none;
     }
 
     .bookmark {
       display: flex;
-      gap: 14px;
+      flex-direction: column;
       height: 100%;
-      padding: 16px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
+      overflow: hidden;
       text-decoration: none;
       color: inherit;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
-    .bookmark-icon {
-      font-size: 1.7rem;
-      line-height: 1.2;
+    .bookmark-thumb {
+      position: relative;
+      aspect-ratio: 40 / 21;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .bookmark-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .bookmark-info {
-      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px 16px;
       overflow-wrap: anywhere;
       word-break: keep-all;
     }
 
-    .bookmark-info h3 { font-size: 1.02rem; line-height: 1.4; }
+    .bookmark-info h3 { font-size: 1.05rem; line-height: 1.4; }
 
     .bookmark-info p {
-      margin-top: 4px;
+      flex: 1;
       font-size: 0.9rem;
       line-height: 1.5;
       color: #c4c7e6;
     }
 
-    .bookmark-info .meta { color: #a9aedb; font-size: 0.83rem; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #b8bce0;
+    }
+
+    .meta strong { color: #f2f3fa; }
+
+    .tag {
+      padding: 2px 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+    }
+
+    .meta time { margin-left: auto; }
 
     .empty {
       padding: 48px 20px;
@@ -241,6 +288,16 @@
       color: #b8bce0;
       border: 1px dashed rgba(255, 255, 255, 0.25);
       border-radius: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .bookmark-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .chips { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+      .chips button {
+        padding: 8px 14px;
+        border-color: rgba(255, 255, 255, 0.25);
+        border-radius: 999px;
+      }
     }
 
     @media (max-width: 560px) {
@@ -286,16 +343,21 @@
     <section class="panel" id="panel-bookmarks" hidden>
       <h2>북마크 모음</h2>
       <p class="lead">다른 분들이 만든 웹앱 링크입니다. 저작권은 원작자에게 있습니다.</p>
-      <div class="tools">
-        <input type="search" id="search" placeholder="이름, 설명, 출처 검색" aria-label="북마크 검색" />
-        <select id="sort" aria-label="정렬">
-          <option value="new">최신순</option>
-          <option value="name">가나다순</option>
-        </select>
+      <div class="bookmark-layout">
+        <div class="chips" id="chips" role="group" aria-label="북마크 분류"></div>
+        <div>
+          <div class="tools">
+            <input type="search" id="search" placeholder="이름, 설명, 출처 검색" aria-label="북마크 검색" />
+            <select id="sort" aria-label="정렬">
+              <option value="new">최신순</option>
+              <option value="name">가나다순</option>
+              <option value="old">오래된 순</option>
+            </select>
+          </div>
+          <ul class="bookmark-list" id="bookmarkList"></ul>
+          <p class="empty" id="bookmarkEmpty" role="status" hidden></p>
+        </div>
       </div>
-      <div class="chips" id="chips" role="group" aria-label="북마크 분류"></div>
-      <ul class="bookmark-list" id="bookmarkList"></ul>
-      <p class="empty" id="bookmarkEmpty" role="status" hidden></p>
     </section>
   </main>
 
@@ -359,7 +421,7 @@
 
     // ── 북마크 ──
     const ALL = "전체";
-    const categoryOf = (item) => item.category || "기타";
+    const categoryOf = (item) => item.category || "생활·기타";
     const icons = new Map(BOOKMARK_CATEGORIES.map((c) => [c.name, c.icon]));
     const used = new Set(BOOKMARKS.map(categoryOf));
     const categories = [...new Set([...icons.keys(), ...used])].filter((name) => used.has(name));
@@ -371,7 +433,9 @@
 
     [ALL, ...categories].forEach((name) => {
       const count = name === ALL ? BOOKMARKS.length : BOOKMARKS.filter((b) => categoryOf(b) === name).length;
-      const button = el("button", "", `${icons.get(name) || ""} ${name} ${count}`.trim());
+      const button = el("button");
+      const icon = name === ALL ? "🗃️" : icons.get(name) || "🔗";
+      button.append(el("span", "", icon), el("span", "", name), el("span", "count", String(count)));
       button.type = "button";
       button.dataset.name = name;
       button.addEventListener("click", () => {
@@ -389,6 +453,7 @@
       );
       items.sort((a, b) =>
         (sort.value === "new" && (b.added || "").localeCompare(a.added || "")) ||
+        (sort.value === "old" && (a.added || "9999").localeCompare(b.added || "9999")) ||
         a.title.localeCompare(b.title, "ko")
       );
 
@@ -396,11 +461,27 @@
       list.replaceChildren(...items.map((b) => {
         const li = el("li");
         const link = makeLink("bookmark", b);
+
+        const thumb = el("div", "bookmark-thumb", b.icon || icons.get(categoryOf(b)) || "🔗");
+        if (b.color) thumb.style.background = b.color;
+        if (b.image) {
+          // 그림을 불러오지 못하면 지우고 뒤에 있는 아이콘을 보여 줍니다.
+          const img = el("img");
+          img.alt = "";
+          img.loading = "lazy";
+          img.addEventListener("error", () => img.remove());
+          img.src = b.image;
+          thumb.append(img);
+        }
+
+        const meta = el("div", "meta");
+        if (b.source) meta.append(el("strong", "", b.source));
+        meta.append(el("span", "tag", categoryOf(b)));
+        if (b.added) meta.append(el("time", "", b.added.slice(5).replace("-", ".")));
+
         const info = el("div", "bookmark-info");
-        info.append(el("h3", "", b.title));
-        if (b.description) info.append(el("p", "", b.description));
-        info.append(el("p", "meta", [categoryOf(b), b.source].filter(Boolean).join(" · ")));
-        link.append(el("span", "bookmark-icon", b.icon || icons.get(categoryOf(b)) || "🔗"), info);
+        info.append(el("h3", "", b.title), el("p", "", b.description), meta);
+        link.append(thumb, info);
         li.append(link);
         return li;
       }));
