@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Game 목록</title>
+  <title>내 웹앱 모음</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -54,7 +54,9 @@
     }
 
     .game-card:hover,
-    .game-card:focus-visible {
+    .game-card:focus-visible,
+    .bookmark:hover,
+    .bookmark:focus-visible {
       transform: translateY(-4px);
       border-color: rgba(255, 255, 255, 0.35);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
@@ -77,7 +79,7 @@
       flex: 1;
     }
 
-    .game-info h2 {
+    .game-info h3 {
       font-size: 1.2rem;
     }
 
@@ -95,82 +97,345 @@
       color: #ffd166;
     }
 
-    footer {
+    [hidden] { display: none !important; }
+
+    .tabs {
       max-width: 960px;
-      margin: 48px auto 0;
+      margin: 0 auto 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 16px;
+    }
+
+    .tabs a {
+      padding: 12px 8px;
+      border-radius: 11px;
       text-align: center;
-      font-size: 0.85rem;
-      color: #8a8fbf;
+      text-decoration: none;
+      font-weight: 600;
+      color: #c4c7e6;
+      word-break: keep-all;
+    }
+
+    .tabs a:hover { background: rgba(255, 255, 255, 0.07); }
+
+    .tabs a[aria-current="page"] {
+      background: #ffd166;
+      color: #1b1f3b;
+    }
+
+    .tabs a:focus-visible,
+    .chips button:focus-visible,
+    .tools :focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .count { font-weight: 500; opacity: 0.75; }
+
+    .panel {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .panel > h2 { font-size: 1.35rem; }
+
+    .panel > .lead {
+      margin: 4px 0 20px;
+      color: #b8bce0;
+    }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tools input,
+    .tools select {
+      min-width: 0;
+      padding: 11px 14px;
+      font: inherit;
+      color: inherit;
+      background: #2f3363;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+    }
+
+    .tools input { flex: 1; }
+    .tools input::placeholder { color: #b8bce0; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chips button {
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.92rem;
+      color: #dfe1f5;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chips button[aria-pressed="true"] {
+      background: #f2f3fa;
+      border-color: #f2f3fa;
+      color: #1b1f3b;
+      font-weight: 600;
+    }
+
+    .bookmark-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+      gap: 14px;
+      list-style: none;
+    }
+
+    .bookmark {
+      display: flex;
+      gap: 14px;
+      height: 100%;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bookmark-icon {
+      font-size: 1.7rem;
+      line-height: 1.2;
+    }
+
+    .bookmark-info {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+
+    .bookmark-info h3 { font-size: 1.02rem; line-height: 1.4; }
+
+    .bookmark-info p {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #c4c7e6;
+    }
+
+    .bookmark-info .meta { color: #a9aedb; font-size: 0.83rem; }
+
+    .empty {
+      padding: 48px 20px;
+      text-align: center;
+      color: #b8bce0;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 32px 16px; }
+      header { margin-bottom: 24px; }
+      header h1 { font-size: 1.9rem; }
+      .tabs a { font-size: 0.92rem; }
+      .tabs .icon, .tabs .count { display: block; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .game-card, .bookmark { transition: none; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>🎮 Web Game</h1>
-    <p>플레이할 게임을 선택하세요</p>
+    <h1>🧰 내 웹앱 모음</h1>
+    <p>직접 만든 웹앱과 모아 둔 링크</p>
   </header>
 
+  <nav class="tabs" aria-label="카테고리">
+    <a href="#games"><span class="icon">🎮</span> 게임 <span class="count"></span></a>
+    <a href="#work"><span class="icon">💼</span> 업무용 <span class="count"></span></a>
+    <a href="#bookmarks"><span class="icon">🔖</span> 북마크 <span class="count"></span></a>
+  </nav>
+
   <main>
-    <ul class="game-list" id="gameList"></ul>
+    <section class="panel" id="panel-games">
+      <h2>내가 만든 게임</h2>
+      <p class="lead">플레이할 게임을 선택하세요</p>
+      <ul class="game-list"></ul>
+      <p class="empty" hidden>아직 등록된 게임이 없습니다.</p>
+    </section>
+
+    <section class="panel" id="panel-work" hidden>
+      <h2>내가 만든 업무용 웹앱</h2>
+      <p class="lead">업무에 쓰려고 만든 도구입니다</p>
+      <ul class="game-list"></ul>
+      <p class="empty" hidden>업무용 웹앱을 준비하고 있습니다.</p>
+    </section>
+
+    <section class="panel" id="panel-bookmarks" hidden>
+      <h2>북마크 모음</h2>
+      <p class="lead">다른 분들이 만든 웹앱 링크입니다. 저작권은 원작자에게 있습니다.</p>
+      <div class="tools">
+        <input type="search" id="search" placeholder="이름, 설명, 출처 검색" aria-label="북마크 검색" />
+        <select id="sort" aria-label="정렬">
+          <option value="new">최신순</option>
+          <option value="name">가나다순</option>
+        </select>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="북마크 분류"></div>
+      <ul class="bookmark-list" id="bookmarkList"></ul>
+      <p class="empty" id="bookmarkEmpty" role="status" hidden></p>
+    </section>
   </main>
 
-  <footer>
-    총 <span id="gameCount">0</span>개의 게임
-  </footer>
+  <p class="panel empty" id="loadError" hidden>
+    목록을 불러오지 못했습니다. apps.js에 빠진 쉼표나 따옴표가 없는지 확인해 주세요.
+  </p>
 
+  <!-- 목록 내용은 apps.js에서 고칩니다. -->
+  <script src="./apps.js"></script>
   <script>
-    // 새 게임을 추가할 때는 이 배열에 항목을 하나 추가하면 됩니다.
-    // folder: web_game 폴더 안의 게임 폴더 이름 (그 안의 index.html이 실행됩니다)
-    const GAMES = [
-      {
-        title: "Flappy Bird(ai)",
-        folder: "FlappyBird-ai",
-        description: "AI 카메라로 몸을 움직여 새를 날리고 파이프 사이를 통과하세요.",
-        icon: "🐦",
-        color: "linear-gradient(135deg, #4ec0ca 0%, #7dd87d 100%)",
-      },
-      {
-        title: "랜덤 미로",
-        folder: "Maze",
-        description: "매번 새로 만들어지는 5×5~10×10 미로에서 출구를 찾아 탈출하세요.",
-        icon: "🧩",
-        color: "linear-gradient(135deg, #f7a35c 0%, #f76b8a 100%)",
-      },
-    ];
+    if (typeof BOOKMARKS === "undefined") {
+      document.querySelector("main").hidden = true;
+      document.querySelector(".tabs").hidden = true;
+      document.getElementById("loadError").hidden = false;
+      throw new Error("apps.js를 불러오지 못했습니다.");
+    }
 
-    const list = document.getElementById("gameList");
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
 
-    GAMES.forEach((game) => {
-      const li = document.createElement("li");
-      const link = document.createElement("a");
-      link.className = "game-card";
-      link.href = `./${game.folder}/index.html`;
+    function makeLink(className, item) {
+      const link = el("a", className);
+      if (item.url) {
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else {
+        link.href = `./${item.folder}/index.html`;
+      }
+      return link;
+    }
 
-      const thumb = document.createElement("div");
-      thumb.className = "game-thumb";
-      thumb.style.background = game.color;
-      thumb.textContent = game.icon;
+    // ── 게임, 업무용 ──
+    function renderApps(panelId, apps, defaultIcon, action) {
+      const panel = document.getElementById(panelId);
+      const list = panel.querySelector(".game-list");
+      apps.forEach((app) => {
+        const li = el("li");
+        const link = makeLink("game-card", app);
 
-      const info = document.createElement("div");
-      info.className = "game-info";
+        const thumb = el("div", "game-thumb", app.icon || defaultIcon);
+        thumb.style.background = app.color || "linear-gradient(135deg, #5b8def 0%, #6fd3e8 100%)";
 
-      const title = document.createElement("h2");
-      title.textContent = game.title;
+        const info = el("div", "game-info");
+        info.append(el("h3", "", app.title), el("p", "", app.description), el("span", "play", action));
 
-      const desc = document.createElement("p");
-      desc.textContent = game.description;
+        link.append(thumb, info);
+        li.append(link);
+        list.append(li);
+      });
+      list.hidden = apps.length === 0;
+      panel.querySelector(".empty").hidden = apps.length > 0;
+    }
 
-      const play = document.createElement("span");
-      play.className = "play";
-      play.textContent = "▶ 플레이";
+    renderApps("panel-games", GAMES, "🎮", "▶ 플레이");
+    renderApps("panel-work", WORK_APPS, "💼", "열기 →");
 
-      info.append(title, desc, play);
-      link.append(thumb, info);
-      li.append(link);
-      list.append(li);
+    // ── 북마크 ──
+    const ALL = "전체";
+    const categoryOf = (item) => item.category || "기타";
+    const icons = new Map(BOOKMARK_CATEGORIES.map((c) => [c.name, c.icon]));
+    const used = new Set(BOOKMARKS.map(categoryOf));
+    const categories = [...new Set([...icons.keys(), ...used])].filter((name) => used.has(name));
+
+    const chips = document.getElementById("chips");
+    const search = document.getElementById("search");
+    const sort = document.getElementById("sort");
+    let selected = ALL;
+
+    [ALL, ...categories].forEach((name) => {
+      const count = name === ALL ? BOOKMARKS.length : BOOKMARKS.filter((b) => categoryOf(b) === name).length;
+      const button = el("button", "", `${icons.get(name) || ""} ${name} ${count}`.trim());
+      button.type = "button";
+      button.dataset.name = name;
+      button.addEventListener("click", () => {
+        selected = name;
+        renderBookmarks();
+      });
+      chips.append(button);
     });
 
-    document.getElementById("gameCount").textContent = GAMES.length;
+    function renderBookmarks() {
+      const query = search.value.trim().toLowerCase();
+      const items = BOOKMARKS.filter((b) =>
+        (selected === ALL || categoryOf(b) === selected) &&
+        [b.title, b.description, b.source, categoryOf(b)].join(" ").toLowerCase().includes(query)
+      );
+      items.sort((a, b) =>
+        (sort.value === "new" && (b.added || "").localeCompare(a.added || "")) ||
+        a.title.localeCompare(b.title, "ko")
+      );
+
+      const list = document.getElementById("bookmarkList");
+      list.replaceChildren(...items.map((b) => {
+        const li = el("li");
+        const link = makeLink("bookmark", b);
+        const info = el("div", "bookmark-info");
+        info.append(el("h3", "", b.title));
+        if (b.description) info.append(el("p", "", b.description));
+        info.append(el("p", "meta", [categoryOf(b), b.source].filter(Boolean).join(" · ")));
+        link.append(el("span", "bookmark-icon", b.icon || icons.get(categoryOf(b)) || "🔗"), info);
+        li.append(link);
+        return li;
+      }));
+
+      chips.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.name === selected));
+      });
+
+      const empty = document.getElementById("bookmarkEmpty");
+      empty.textContent = BOOKMARKS.length ? "조건에 맞는 링크가 없습니다." : "아직 모아 둔 링크가 없습니다.";
+      empty.hidden = items.length > 0;
+    }
+
+    search.addEventListener("input", renderBookmarks);
+    sort.addEventListener("change", renderBookmarks);
+    renderBookmarks();
+
+    // ── 탭: 주소 끝의 #games, #work, #bookmarks로 구분 ──
+    const tabs = [...document.querySelectorAll(".tabs a")];
+    [GAMES, WORK_APPS, BOOKMARKS].forEach((items, i) => {
+      tabs[i].querySelector(".count").textContent = items.length;
+    });
+
+    function showTab() {
+      const current = tabs.find((tab) => tab.hash === location.hash) || tabs[0];
+      tabs.forEach((tab) => {
+        const active = tab === current;
+        if (active) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+        document.getElementById(`panel-${tab.hash.slice(1)}`).hidden = !active;
+      });
+    }
+
+    window.addEventListener("hashchange", showTab);
+    showTab();
   </script>
 </body>
 </html>

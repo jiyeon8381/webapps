@@ -1,8 +1,12 @@
-# Web Game
+# 내 웹앱 모음
 
-브라우저에서 바로 플레이할 수 있는 웹 게임 모음입니다.
+직접 만든 웹앱과 모아 둔 링크를 한곳에 정리한 사이트입니다.
 
-**▶ 플레이하기: https://jiyeon8381.github.io/web_game/**
+1. **게임**: 내가 만든 웹앱 게임
+2. **업무용**: 내가 만든 업무용 웹앱
+3. **북마크**: 다른 곳에서 가져온 웹앱 링크 (분류별)
+
+**▶ 바로가기: https://jiyeon8381.github.io/web_game/**
 
 ## 게임 목록
 
@@ -16,22 +20,37 @@
 ## 폴더 구조
 
 ```
-web_game/
-├── index.html          # 게임 목록 화면
-├── FlappyBird-ai/      # 게임별 폴더
+./
+├── index.html          # 목록 화면
+├── apps.js             # 목록 내용 (항목 추가는 여기서)
+├── FlappyBird-ai/      # 앱별 폴더
 │   └── index.html
 └── Maze/
     └── index.html
 ```
 
-## 새 게임 추가하기
+## 항목 추가하기
 
-1. `web_game` 안에 게임 폴더를 만들고 그 안에 `index.html`을 넣습니다.
-2. 루트 `index.html`의 `GAMES` 배열에 항목을 추가합니다.
+모든 목록은 `apps.js` 한 파일에서 관리합니다. `main` 브랜치에 push하면 1~2분 뒤 GitHub Pages에 반영됩니다.
 
-   ```js
-   { title: "게임 이름", folder: "폴더명", description: "설명", icon: "🎯", color: "linear-gradient(...)" }
-   ```
+### 게임, 업무용 웹앱
 
-3. 이 README의 게임 목록 표에도 한 줄 추가합니다.
-4. `main` 브랜치에 push하면 1~2분 뒤 GitHub Pages에 반영됩니다.
+게임은 `GAMES`, 업무용은 `WORK_APPS` 배열에 추가합니다.
+
+```js
+// 이 저장소에 폴더로 넣은 앱
+{ title: "이름", folder: "폴더명", description: "설명", icon: "🎯", color: "linear-gradient(...)" },
+
+// 다른 곳에 올린 앱
+{ title: "이름", url: "https://...", description: "설명", icon: "📊" },
+```
+
+### 북마크
+
+`BOOKMARKS` 배열에 추가합니다.
+
+```js
+{ title: "이름", url: "https://...", category: "수업·교육", description: "설명", source: "출처", added: "2026-12-28" },
+```
+
+`category`에 새 이름을 적으면 분류 버튼이 자동으로 생깁니다. 버튼의 순서와 아이콘은 `BOOKMARK_CATEGORIES`에서 정합니다.
